@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DBMCI One — FMGE Scorers Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  /* Brand — extracted from DBMCI One site */
+  --maroon:#3b1f1f;
+  --maroon-light:#5a2d2d;
+  --sky-top:#5aade0;
+  --sky-bot:#a3d9f0;
+  --sky-pale:#eaf5fc;
+  --cream:#faf5ee;
+  --cream-card:#f5efe3;
+  --cream-border:#e8ddd0;
+  --yellow-card:#f2ead4;
+  --yellow-border:#ddd5b8;
+  --ice-card:#deeaf5;
+  --ice-border:#c4dff0;
+  --green:#3a9e6f;
+  --green-light:#edf8f2;
+  --green-mid:#b8e4cf;
+  --teal-badge:#2e8b6e;
+  --text-dark:#1e1e1e;
+  --text-mid:#5a6370;
+  --text-light:#8e97a0;
+  --white:#ffffff;
+  --shadow-sm:0 2px 8px rgba(0,0,0,.06);
+  --shadow-md:0 6px 20px rgba(0,0,0,.08);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.1);
+  --r:16px;--r-sm:10px;
+}
+
+html{font-size:16px}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--text-dark);min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* ═══ TOP MAROON STRIPE ═══ */
+.top-stripe{height:6px;background:linear-gradient(90deg,var(--maroon) 0%,var(--maroon-light) 50%,var(--maroon) 100%)}
+
+/* ═══ NAV ═══ */
+.nav{
+  background:var(--white);border-bottom:1px solid #ebe6df;
+  padding:14px 40px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm);
+}
+.nav-left{display:flex;align-items:center;gap:12px}
+.nav-logo{
+  width:38px;height:38px;border:2.5px solid var(--maroon);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;
+}
+.nav-logo .nl-top{font-size:7.5px;font-weight:700;color:var(--maroon);line-height:1;letter-spacing:.5px}
+.nav-logo .nl-bot{font-size:10px;font-weight:700;color:var(--maroon-light);line-height:1.2;letter-spacing:-.2px}
+.nav-brand{font-size:13px;font-weight:600;color:var(--text-mid);letter-spacing:.3px}
+.nav-brand span{color:var(--maroon);font-weight:700;font-size:15px}
+
+.nav-right{display:flex;align-items:center;gap:14px}
+.nav-badge{
+  background:var(--sky-pale);color:var(--sky-top);font-size:11.5px;
+  font-weight:600;padding:5px 14px;border-radius:20px;
+  display:flex;align-items:center;gap:6px;
+}
+.nav-badge .pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
+
+/* ═══ SKY HERO BAND ═══ */
+.hero-band{
+  background:linear-gradient(135deg, var(--sky-top) 0%, var(--sky-bot) 100%);
+  padding:38px 40px 42px;position:relative;overflow:hidden;
+}
+.hero-band::before{
+  content:'';position:absolute;top:-60px;right:-80px;
+  width:300px;height:300px;border-radius:50%;
+  background:rgba(255,255,255,.08);
+}
+.hero-band::after{
+  content:'';position:absolute;bottom:-40px;left:15%;
+  width:200px;height:200px;border-radius:50%;
+  background:rgba(255,255,255,.06);
+}
+.hero-inner{max-width:1260px;margin:0 auto;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:30px}
+.hero-text .ht-eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,.75);font-weight:600;margin-bottom:8px}
+.hero-text .ht-title{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:#fff;line-height:1.2}
+.hero-text .ht-sub{font-size:14px;color:rgba(255,255,255,.85);margin-top:8px;max-width:500px;font-weight:400}
+
+.hero-kpis{display:flex;gap:14px}
+.hero-kpi{
+  background:rgba(255,255,255,.18);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.25);
+  border-radius:14px;padding:18px 22px;min-width:110px;text-align:center;
+  transition:background .25s,transform .2s;
+}
+.hero-kpi:hover{background:rgba(255,255,255,.26);transform:translateY(-2px)}
+.hero-kpi .hk-val{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:#fff;line-height:1}
+.hero-kpi .hk-label{font-size:10.5px;color:rgba(255,255,255,.78);font-weight:500;margin-top:5px;text-transform:uppercase;letter-spacing:.5px}
+
+/* ═══ MAIN GRID ═══ */
+.main{max-width:1260px;margin:0 auto;padding:30px 40px 64px}
+
+/* ═══ SECTION LABEL ═══ */
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.sec-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--text-dark)}
+.sec-sub{font-size:12px;color:var(--text-light);font-weight:500}
+
+/* ═══ CARDS ═══ */
+.card{background:var(--white);border:1px solid #ebe6df;border-radius:var(--r);padding:24px;box-shadow:var(--shadow-sm);transition:box-shadow .25s,transform .25s}
+.card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.card.cream{background:var(--cream-card);border-color:var(--cream-border)}
+.card.yellow{background:var(--yellow-card);border-color:var(--yellow-border)}
+.card.ice{background:var(--ice-card);border-color:var(--ice-border)}
+
+/* ═══ MEET THE RANKERS SECTION ═══ */
+.rankers-section{margin-top:28px;margin-bottom:32px}
+.rankers-outer{
+  background:var(--white);border:1px solid #ebe6df;
+  border-radius:var(--r);box-shadow:var(--shadow-sm);
+  padding:28px 0 26px;overflow:hidden;
+}
+.rankers-header{padding:0 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.rankers-count-badge{
+  background:linear-gradient(135deg,var(--sky-top),var(--sky-bot));
+  color:#fff;font-size:11px;font-weight:700;
+  padding:5px 14px;border-radius:20px;letter-spacing:.3px;
+}
+/* scrolling layout */
+.rankers-lane{overflow:hidden;position:relative;padding:5px 0}
+.rankers-lane::before,.rankers-lane::after{
+  content:'';position:absolute;top:0;bottom:0;width:64px;z-index:2;pointer-events:none;
+}
+.rankers-lane::before{left:0;background:linear-gradient(90deg,var(--white) 0%,transparent 100%)}
+.rankers-lane::after{right:0;background:linear-gradient(270deg,var(--white) 0%,transparent 100%)}
+.rankers-track{display:flex;gap:20px;width:max-content}
+.rankers-track{animation:scrollRankersLeft 40s linear infinite}
+.rankers-track:hover{animation-play-state:paused}
+@keyframes scrollRankersLeft{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ranker card */
+.ranker-card{
+  flex-shrink:0;width:240px;
+  border-radius:18px;padding:0;
+  position:relative;border:1px solid transparent;
+  transition:transform .25s,box-shadow .3s;
+  cursor:default;overflow:hidden;
+  background:var(--white);
+}
+.ranker-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(90,173,224,.18)}
+.ranker-card.rc-cream{background:var(--cream-card);border-color:var(--cream-border)}
+.ranker-card.rc-cream:hover{box-shadow:0 8px 28px rgba(184,158,120,.2)}
+.ranker-card.rc-ice{background:var(--ice-card);border-color:var(--ice-border)}
+.ranker-card.rc-ice:hover{box-shadow:0 8px 28px rgba(90,173,224,.2)}
+.ranker-card.rc-yellow{background:var(--yellow-card);border-color:var(--yellow-border)}
+.ranker-card.rc-yellow:hover{box-shadow:0 8px 28px rgba(232,168,48,.2)}
+.ranker-card.rc-sky{background:var(--sky-pale);border-color:#c8e4f4}
+.ranker-card.rc-sky:hover{box-shadow:0 8px 28px rgba(90,173,224,.22)}
+.ranker-card.rc-green{background:var(--green-light);border-color:var(--green-mid)}
+.ranker-card.rc-green:hover{box-shadow:0 8px 28px rgba(58,158,111,.2)}
+
+.ranker-rank-badge{
+  position:absolute;
+  top:12px;right:12px;
+  width:40px;height:40px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+  z-index:2;
+  box-shadow:0 3px 10px rgba(0,0,0,0.15);
+}
+.rank-1{background:linear-gradient(135deg,#fce9a0,#f5d56a)}
+.rank-2{background:linear-gradient(135deg,#e8e8ea,#c8c8ca)}
+.rank-3{background:linear-gradient(135deg,#f5d8b8,#e0a870)}
+.rank-other{background:var(--white);font-size:15px;font-weight:700;color:var(--text-mid);border:2px solid #ebe6df}
+
+.ranker-photo-wrap{
+  width:100%;
+  height:240px;
+  background:linear-gradient(135deg, #0f4c5c 0%, #1a5f73 100%);
+  position:relative;
+  overflow:hidden;
+}
+.ranker-photo{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:transform 0.5s ease;
+}
+.ranker-card:hover .ranker-photo{
+  transform:scale(1.06);
+}
+
+.ranker-info{
+  padding:18px 20px 20px;
+  position:relative;
+}
+.ranker-name{
+  font-family:'Playfair Display',serif;
+  font-size:16px;
+  font-weight:700;
+  color:var(--text-dark);
+  margin-bottom:3px;
+  line-height:1.3;
+}
+.ranker-specialty{
+  font-size:11px;
+  color:var(--text-light);
+  margin-bottom:10px;
+  text-transform:uppercase;
+  letter-spacing:0.6px;
+}
+.ranker-score{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding-top:10px;
+  border-top:1px solid rgba(0,0,0,.06);
+}
+.score-label{
+  font-size:11px;
+  color:var(--text-light);
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+}
+.score-value{
+  font-family:'Playfair Display',serif;
+  font-size:26px;
+  font-weight:700;
+  color:var(--sky-top);
+}
+
+/* ═══ FEATURED INTERVIEW SECTION ═══ */
+.interview-section{
+  margin-bottom:32px;
+}
+
+.interview-video-card{
+  background:var(--white);
+  border-radius:var(--r);
+  overflow:hidden;
+  box-shadow:var(--shadow-md);
+  position:relative;
+}
+
+.video-header{
+  background:linear-gradient(135deg, var(--maroon) 0%, var(--maroon-light) 100%);
+  padding:20px 24px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.video-header-icon{
+  width:42px;height:42px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.15);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;
+}
+
+.video-header-text h3{
+  font-family:'Playfair Display',serif;
+  font-size:18px;
+  font-weight:700;
+  color:#fff;
+  margin-bottom:3px;
+}
+
+.video-header-text p{
+  font-size:12px;
+  color:rgba(255,255,255,0.7);
+}
+
+.video-embed{
+  position:relative;
+  padding-bottom:56.25%;
+  height:0;
+  overflow:hidden;
+  background:#000;
+}
+
+.video-embed .local-video{
+  position:absolute;
+  top:0;left:0;
+  width:100%;height:100%;
+  object-fit:cover;
+}
+
+/* ═══ ROW 1: Top Scorer + Interviews ═══ */
+.row1{display:grid;grid-template-columns:1.5fr 0.5fr;gap:20px;margin-bottom:24px}
+
+.top-scorer-hero{
+  background:linear-gradient(135deg,var(--maroon) 0%,var(--maroon-light) 100%);
+  border-radius:var(--r);padding:28px 30px;
+  display:flex;align-items:center;gap:24px;
+  position:relative;overflow:hidden;border:none;box-shadow:var(--shadow-md);
+}
+.top-scorer-hero::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.04)}
+.top-scorer-hero::after{content:'';position:absolute;bottom:-35px;right:100px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.03)}
+
+.tsh-medal{
+  width:64px;height:64px;border-radius:50%;
+  background:linear-gradient(135deg,#f0c060,#e8a830);
+  display:flex;align-items:center;justify-content:center;
+  font-size:30px;flex-shrink:0;position:relative;z-index:1;
+  box-shadow:0 4px 14px rgba(224,168,48,.35);
+}
+.tsh-info{position:relative;z-index:1;flex:1}
+.tsh-badge{display:inline-block;background:rgba(255,255,255,.12);color:rgba(255,255,255,.8);font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;padding:4px 10px;border-radius:14px;margin-bottom:6px}
+.tsh-name{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;color:#fff}
+.tsh-desc{font-size:13px;color:rgba(255,255,255,.6);margin-top:3px}
+.tsh-score{position:relative;z-index:1;text-align:center;flex-shrink:0}
+.tsh-score .ts-num{font-family:'Playfair Display',serif;font-size:48px;font-weight:700;color:#fff;line-height:1}
+.tsh-score .ts-label{font-size:11px;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.5px;margin-top:3px;font-weight:500}
+
+/* Interviews card */
+.iv-card{border-radius:var(--r);padding:22px;display:flex;flex-direction:column;justify-content:center}
+.iv-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.iv-title{font-family:'Playfair Display',serif;font-size:16px;font-weight:700}
+.iv-badge{background:var(--green-light);color:var(--green);font-size:11px;font-weight:700;padding:4px 11px;border-radius:14px}
+.iv-dots{display:flex;gap:9px;flex-wrap:wrap}
+.iv-dot{
+  width:42px;height:42px;border-radius:50%;
+  background:var(--green-light);border:2px solid var(--green-mid);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:var(--green);font-weight:700;
+  animation:popIn .45s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes popIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ═══ ROW 2: SCORE DIST + PLANS DONUT ═══ */
+.row2{display:grid;grid-template-columns:1.2fr 0.8fr;gap:20px;margin-bottom:24px}
+
+/* Bars */
+.bar-group{display:flex;flex-direction:column;gap:16px}
+.bar-item{display:flex;align-items:center;gap:12px}
+.bar-label{width:82px;text-align:right;font-size:13px;font-weight:600;color:var(--text-mid);flex-shrink:0}
+.bar-track{flex:1;height:34px;background:#f0ebe4;border-radius:10px;overflow:hidden;position:relative}
+.bar-fill{
+  height:100%;border-radius:10px;width:0;
+  display:flex;align-items:center;justify-content:flex-end;padding-right:14px;
+  font-size:13px;font-weight:700;color:#fff;
+  transition:width 1.3s cubic-bezier(.22,.68,0,1.2);
+}
+.bar-fill.animate{width:var(--tw)}
+.bf-1{background:linear-gradient(90deg,var(--sky-top),var(--sky-bot))}
+.bf-2{background:linear-gradient(90deg,var(--green),#50c08a)}
+.bf-3{background:linear-gradient(90deg,#e8a830,#f0c060)}
+.bf-4{background:linear-gradient(90deg,var(--maroon),var(--maroon-light))}
+.bar-num{width:24px;font-size:13px;font-weight:700;color:var(--text-mid);flex-shrink:0}
+
+/* Donut */
+.donut-wrap{display:flex;flex-direction:column;align-items:center;gap:20px}
+.donut-svg-wrap{position:relative;width:160px;height:160px}
+.donut-svg-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dc-val{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--text-dark)}
+.dc-lbl{font-size:11px;color:var(--text-light);font-weight:500;margin-top:2px}
+.legend{display:flex;flex-direction:column;gap:9px;width:100%}
+.legend-item{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-mid)}
+.leg-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+.leg-count{margin-left:auto;font-weight:700;color:var(--text-dark);font-size:13px}
+
+/* ═══ PERFORMANCE TABLE ═══ */
+.perf-table-wrap{margin-bottom:24px}
+.perf-table{width:100%;border-collapse:collapse;font-size:14px}
+.perf-table thead th{
+  background:linear-gradient(135deg,var(--sky-top),var(--sky-bot));
+  color:#fff;font-weight:700;text-align:left;
+  padding:14px 18px;font-size:14px;letter-spacing:0.3px;
+  border:1px solid rgba(255,255,255,.2);
+}
+.perf-table thead th:first-child{border-top-left-radius:10px}
+.perf-table thead th:last-child{border-top-right-radius:10px;text-align:right}
+.perf-table thead th:nth-child(2),.perf-table thead th:nth-child(3){text-align:right}
+.perf-table tbody td{
+  padding:13px 18px;border-bottom:1px solid #ebe6df;
+  color:var(--text-dark);font-weight:500;font-size:14px;
+}
+.perf-table tbody tr:last-child td{border-bottom:none}
+.perf-table tbody tr:hover{background:var(--sky-pale)}
+.perf-table tbody td:first-child{font-weight:700;color:var(--text-dark);font-size:15px}
+.perf-table tbody td:nth-child(2),.perf-table tbody td:nth-child(3){
+  text-align:right;font-family:'Playfair Display',serif;font-weight:700;
+  font-size:16px;color:var(--text-dark);
+}
+.perf-table tbody td:nth-child(4){text-align:right}
+.perf-table tbody tr.total-row{background:var(--cream-card);border-top:2px solid var(--sky-top)}
+.perf-table tbody tr.total-row td{font-weight:700;color:var(--text-dark);padding-top:14px;padding-bottom:14px}
+.perf-table tbody tr.total-row td:first-child{font-size:16px}
+.perf-table .pass-pct{
+  display:inline-block;padding:5px 14px;border-radius:14px;
+  font-size:13px;font-weight:700;color:#fff;letter-spacing:0.2px;
+  font-family:'Inter',sans-serif;
+}
+.perf-table .pass-pct.low{background:linear-gradient(135deg,var(--sky-top),var(--sky-bot))}
+.perf-table .pass-pct.mid{background:linear-gradient(135deg,var(--green),#50c08a)}
+.perf-table .pass-pct.high{background:linear-gradient(135deg,#e8a830,#f0c060)}
+
+/* ═══ TOP SCORERS TABLE ═══ */
+.scorers-wrap{margin-bottom:24px}
+.scorer-row{
+  display:grid;grid-template-columns:40px 1fr 74px 108px;
+  align-items:center;gap:14px;padding:14px 0;
+  border-bottom:1px solid #ebe6df;transition:all .2s;
+}
+.scorer-row:last-child{border-bottom:none}
+.scorer-row:hover{background:#faf7f3;margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:10px}
+.rank-circle{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.r-gold{background:linear-gradient(135deg,#fce9a0,#f5d56a);color:#c08020}
+.r-silver{background:#f0f0f2;color:#7a7a7a}
+.r-bronze{background:#f5ede0;color:#a07840}
+.r-plain{background:#f0ebe4;color:var(--text-light)}
+.sc-name{font-weight:600;font-size:14px;color:var(--text-dark)}
+.sc-tag{font-size:11.5px;color:var(--text-light);margin-top:2px}
+.sc-pill{background:var(--sky-pale);color:var(--sky-top);font-weight:700;font-size:15px;padding:4px 14px;border-radius:18px;text-align:center;font-family:'Playfair Display',serif}
+.sc-pill.gold{background:linear-gradient(135deg,#fce9a0,#f5d56a);color:#b07010}
+.yt-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--white);border:1px solid #ebe6df;
+  color:var(--maroon);font-size:11.5px;font-weight:600;
+  padding:6px 13px;border-radius:8px;text-decoration:none;
+  transition:all .2s;justify-self:end;
+}
+.yt-btn:hover{background:linear-gradient(135deg,var(--maroon),var(--maroon-light));color:#fff;border-color:transparent;box-shadow:var(--shadow-sm)}
+.yt-btn svg{width:13px;height:13px}
+
+/* ═══ ROW 3: CALLS + INSTAGRAM ═══ */
+.row3{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+
+/* Calls */
+.calls-stats{display:flex;gap:16px;margin-top:4px}
+.cs-box{flex:1;border-radius:12px;padding:18px 14px;text-align:center}
+.cs-box.green{background:var(--green-light)}
+.cs-box.neutral{background:#f0ebe4}
+.cs-val{font-family:'Playfair Display',serif;font-size:28px;font-weight:700}
+.cs-box.green .cs-val{color:var(--green)}
+.cs-box.neutral .cs-val{color:var(--text-mid)}
+.cs-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:6px}
+.cs-box.green .cs-lbl{color:var(--green)}
+.cs-box.neutral .cs-lbl{color:var(--text-light)}
+.cs-sub{font-size:10.5px;margin-top:2px}
+.cs-box.green .cs-sub{color:var(--green);opacity:.7}
+.cs-box.neutral .cs-sub{color:var(--text-light)}
+
+.ratio-bar{display:flex;height:10px;border-radius:999px;overflow:hidden;gap:3px;margin-top:18px}
+.rb-seg{border-radius:999px;transition:width 1.3s ease}
+.ratio-labels{display:flex;justify-content:space-between;margin-top:7px}
+.ratio-labels span{font-size:11.5px;font-weight:600}
+.rl-green{color:var(--green)}
+.rl-grey{color:var(--text-light)}
+
+/* Instagram */
+.insta-row{display:flex;align-items:center;gap:22px;margin-top:4px}
+.insta-ring{
+  width:108px;height:108px;border-radius:50%;
+  padding:4px;flex-shrink:0;
+  background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);
+}
+.insta-inner{
+  width:100%;height:100%;border-radius:50%;background:var(--white);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.insta-inner .ir-val{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--text-dark)}
+.insta-inner .ir-lbl{font-size:10px;color:var(--text-light);font-weight:500;margin-top:2px}
+.insta-info .ii-title{font-weight:600;font-size:14px;color:var(--text-dark)}
+.insta-info .ii-desc{font-size:13px;color:var(--text-mid);margin-top:4px;line-height:1.5;max-width:260px}
+.coverage-badge{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:12px;font-weight:600;background:var(--sky-pale);color:var(--sky-top);padding:4px 11px;border-radius:14px}
+
+/* ═══ TESTIMONIALS ═══ */
+.testi-section{margin-top:28px}
+.testi-outer{
+  background:var(--white);border:1px solid #ebe6df;
+  border-radius:var(--r);box-shadow:var(--shadow-sm);
+  padding:28px 0 26px;overflow:hidden;
+}
+.testi-header{padding:0 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.testi-count-badge{
+  background:linear-gradient(135deg,var(--sky-top),var(--sky-bot));
+  color:#fff;font-size:11px;font-weight:700;
+  padding:5px 14px;border-radius:20px;letter-spacing:.3px;
+}
+/* dual row layout */
+.testi-rows{display:flex;flex-direction:column;gap:14px}
+.testi-lane{overflow:hidden;position:relative;padding:5px 0}
+.testi-lane::before,.testi-lane::after{
+  content:'';position:absolute;top:0;bottom:0;width:64px;z-index:2;pointer-events:none;
+}
+.testi-lane::before{left:0;background:linear-gradient(90deg,var(--white) 0%,transparent 100%)}
+.testi-lane::after{right:0;background:linear-gradient(270deg,var(--white) 0%,transparent 100%)}
+.testi-track{display:flex;gap:16px;width:max-content}
+.testi-track.left{animation:scrollLeft 34s linear infinite}
+.testi-track.right{animation:scrollRight 38s linear infinite}
+.testi-track:hover{animation-play-state:paused}
+@keyframes scrollLeft{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes scrollRight{0%{transform:translateX(-50%)}100%{transform:translateX(0)}}
+/* card */
+.t-card{
+  flex-shrink:0;width:258px;min-height:118px;
+  border-radius:14px;padding:20px 22px 16px;
+  position:relative;border:1px solid transparent;
+  transition:transform .25s,box-shadow .3s;
+  cursor:default;display:flex;flex-direction:column;justify-content:space-between;
+}
+.t-card:hover{transform:translateY(-3px)}
+.t-card.tc-cream{background:var(--cream-card);border-color:var(--cream-border)}
+.t-card.tc-cream:hover{box-shadow:0 8px 28px rgba(184,158,120,.2)}
+.t-card.tc-ice{background:var(--ice-card);border-color:var(--ice-border)}
+.t-card.tc-ice:hover{box-shadow:0 8px 28px rgba(90,173,224,.2)}
+.t-card.tc-yellow{background:var(--yellow-card);border-color:var(--yellow-border)}
+.t-card.tc-yellow:hover{box-shadow:0 8px 28px rgba(232,168,48,.2)}
+.t-card.tc-sky{background:var(--sky-pale);border-color:#c8e4f4}
+.t-card.tc-sky:hover{box-shadow:0 8px 28px rgba(90,173,224,.22)}
+.t-card.tc-green{background:var(--green-light);border-color:var(--green-mid)}
+.t-card.tc-green:hover{box-shadow:0 8px 28px rgba(58,158,111,.2)}
+/* decorative quote glyph */
+.t-quote{
+  position:absolute;top:6px;left:15px;
+  font-family:'Playfair Display',serif;font-size:54px;font-weight:700;
+  line-height:1;pointer-events:none;user-select:none;opacity:.12;
+}
+.tc-cream .t-quote,.tc-green .t-quote{color:var(--green)}
+.tc-ice .t-quote,.tc-sky .t-quote{color:var(--sky-top)}
+.tc-yellow .t-quote{color:#c89030}
+/* body */
+.t-body{font-size:13px;color:var(--text-mid);line-height:1.6;position:relative;z-index:1;padding-top:16px;flex:1}
+/* footer */
+.t-footer{margin-top:10px;padding-top:9px;border-top:1px solid rgba(0,0,0,.07);display:flex;align-items:center;gap:9px;position:relative;z-index:1}
+.t-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;font-weight:700;flex-shrink:0}
+.tc-cream .t-avatar,.tc-green .t-avatar{background:var(--green)}
+.tc-ice .t-avatar,.tc-sky .t-avatar{background:var(--sky-top)}
+.tc-yellow .t-avatar{background:#c89030}
+.t-source{font-size:11px;color:var(--text-light)}
+.t-source strong{color:var(--text-dark);font-weight:600;font-size:11.5px}
+.t-heart{font-size:11px;margin-left:auto;opacity:.5}
+/* ═══ FADE-UP ANIMATION ═══ */
+.fade-up{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+.fade-up.vis{opacity:1;transform:translateY(0)}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:900px){
+  .main{padding:24px 22px 48px}
+  .row1,.row2,.row3{grid-template-columns:1fr}
+  .hero-inner{flex-direction:column;text-align:center}
+  .hero-kpis{justify-content:center;flex-wrap:wrap}
+  .t-card{width:220px}
+  .ranker-card{width:200px}
+}
+@media(max-width:560px){
+  .nav{padding:12px 18px}
+  .hero-band{padding:28px 20px 32px}
+  .hero-text .ht-title{font-size:24px}
+  .hero-kpis{gap:10px}
+  .hero-kpi{min-width:90px;padding:14px 14px}
+  .ranker-card{width:180px}
+}
+</style>
+</head>
+<body>
+
+<!-- Maroon stripe -->
+<div class="top-stripe"></div>
+
+<!-- Sky Hero Band -->
+<section class="hero-band">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="ht-eyebrow">DBMCI One — FMGE Results</div>
+      <div class="ht-title">Celebrating Our<br/><em style="font-style:italic">DBMCI One Scorers</em></div>
+      <div class="ht-sub">70 qualifiers. 6 interviews done. A story of preparation meeting opportunity.</div>
+    </div>
+    <div class="hero-kpis">
+      <div class="hero-kpi">
+        <div class="hk-val" data-counter="70">0</div>
+        <div class="hk-label">Qualifiers</div>
+      </div>
+      <div class="hero-kpi">
+        <div class="hk-val" data-counter="62">0</div>
+        <div class="hk-label">Instagram</div>
+      </div>
+      <div class="hero-kpi">
+        <div class="hk-val" data-counter="227">0</div>
+        <div class="hk-label">Top Score</div>
+      </div>
+      <div class="hero-kpi">
+        <div class="hk-val" data-counter="169">0</div>
+        <div class="hk-label">Calls Done</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- MEET THE RANKERS SECTION -->
+  <section class="rankers-section fade-up">
+    <div class="rankers-outer">
+      <div class="rankers-header">
+        <div class="sec-title">Meet the Top Scorers</div>
+        <div class="rankers-count-badge">🏆 10 Top Performers</div>
+      </div>
+      <div class="rankers-lane">
+        <div class="rankers-track" id="rankersTrack">
+          <!-- Populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED INTERVIEW SECTION -->
+  <section class="interview-section fade-up">
+    <div class="interview-video-card">
+      <div class="video-header">
+        <div class="video-header-icon">🎥</div>
+        <div class="video-header-text">
+          <h3>Featured Interview</h3>
+          <p>Dr. Anupam Chaudhary • Top Scorer Journey</p>
+        </div>
+      </div>
+      <div class="video-embed">
+        <video 
+          class="local-video"
+          controls 
+          autoplay 
+          muted
+          loop
+          playsinline
+          poster="Anupam.jpeg">
+          <source src="video.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROW 1: Top Scorer + Interviews -->
+  <div class="row1 fade-up">
+    <div class="top-scorer-hero">
+      <div class="tsh-medal">🥇</div>
+      <div class="tsh-info">
+        <div class="tsh-badge">🏆 Highest Scorer</div>
+        <div class="tsh-name">Dr. Anupam Chaudhary</div>
+        <div class="tsh-desc">DBMCI One — Top Performer of the Batch</div>
+      </div>
+      <div class="tsh-score">
+        <div class="ts-num">227</div>
+        <div class="ts-label">Score</div>
+      </div>
+    </div>
+    <div class="card ice iv-card">
+      <div class="iv-header">
+        <div class="iv-title">Interviews</div>
+        <div class="iv-badge">6 / 6 ✓</div>
+      </div>
+      <div class="iv-dots" id="ivDots"></div>
+    </div>
+  </div>
+
+  <!-- ROW 2: Score Distribution + Plans Donut -->
+  <div class="row2 fade-up">
+    <div class="card cream">
+      <div class="sec-head">
+        <div class="sec-title">Score Distribution</div>
+        <span class="sec-sub">62 posted scorers</span>
+      </div>
+      <div class="bar-group" id="barGroup"></div>
+    </div>
+    <div class="card yellow">
+      <div class="sec-head">
+        <div class="sec-title">Scorer Plans</div>
+        <span class="sec-sub">70 Scorers</span>
+      </div>
+      <div class="donut-wrap">
+        <div class="donut-svg-wrap">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#e8ddd0" stroke-width="18"/>
+            <circle id="d1" cx="60" cy="60" r="46" fill="none" stroke="var(--sky-top)" stroke-width="18" stroke-linecap="round" stroke-dasharray="289.03" stroke-dashoffset="289.03" style="transition:stroke-dashoffset 1.4s cubic-bezier(.22,.68,0,1.2)"/>
+            <circle id="d2" cx="60" cy="60" r="46" fill="none" stroke="var(--green)" stroke-width="18" stroke-linecap="round" stroke-dasharray="289.03" stroke-dashoffset="289.03" style="transition:stroke-dashoffset 1.2s cubic-bezier(.22,.68,0,1.2) .12s"/>
+            <circle id="d3" cx="60" cy="60" r="46" fill="none" stroke="#e8a830" stroke-width="18" stroke-linecap="round" stroke-dasharray="289.03" stroke-dashoffset="289.03" style="transition:stroke-dashoffset 1s cubic-bezier(.22,.68,0,1.2) .24s"/>
+          </svg>
+          <div class="donut-center">
+            <div class="dc-val">70</div>
+            <div class="dc-lbl">Total</div>
+          </div>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERFORMANCE TABLE -->
+  <div class="perf-table-wrap fade-up">
+    <div class="card ice">
+      <div class="sec-head">
+        <div class="sec-title">Plan-wise Performance</div>
+        <span class="sec-sub">325 total users</span>
+      </div>
+      <table class="perf-table">
+        <thead>
+          <tr>
+            <th>Plan</th>
+            <th>Total Users</th>
+            <th>Passed Users</th>
+            <th>Pass %</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Live 360°</td>
+            <td>189</td>
+            <td>37</td>
+            <td><span class="pass-pct low">19.58%</span></td>
+          </tr>
+          <tr>
+            <td>Pre-recorded</td>
+            <td>4</td>
+            <td>1</td>
+            <td><span class="pass-pct high">25.00%</span></td>
+          </tr>
+          <tr>
+            <td>Face to Face (F2F)</td>
+            <td>132</td>
+            <td>32</td>
+            <td><span class="pass-pct mid">24.24%</span></td>
+          </tr>
+          <tr class="total-row">
+            <td>Total</td>
+            <td>325</td>
+            <td>70</td>
+            <td><span class="pass-pct low">21.54%</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TOP SCORERS TABLE -->
+  <div class="scorers-wrap fade-up">
+    <div class="card">
+      <div class="sec-head">
+        <div class="sec-title">Top Scorers — Interview Series</div>
+        <span class="sec-sub">6 interviews completed</span>
+      </div>
+      <div id="scorersGrid"></div>
+    </div>
+  </div>
+
+  <!-- ROW 3: Calls + Instagram -->
+  <div class="row3 fade-up">
+    <div class="card cream">
+      <div class="sec-head">
+        <div class="sec-title">Care Calling</div>
+        <span class="sec-sub">4 attempts per qualifier</span>
+      </div>
+      <div class="calls-stats">
+        <div class="cs-box green">
+          <div class="cs-val">169</div>
+          <div class="cs-lbl">Answered</div>
+          <div class="cs-sub">Connected</div>
+        </div>
+        <div class="cs-box neutral">
+          <div class="cs-val">188</div>
+          <div class="cs-lbl">No Response</div>
+          <div class="cs-sub">Busy / DNP/ Invalid.</div>
+        </div>
+      </div>
+      <div class="ratio-bar">
+        <div class="rb-seg" id="rb-a" style="background:var(--green);width:0%"></div>
+        <div class="rb-seg" id="rb-p" style="background:#ddd5c4;width:0%"></div>
+      </div>
+      <div class="ratio-labels">
+        <span class="rl-green">47.4% Connected</span>
+        <span class="rl-grey">52.6% No Response</span>
+      </div>
+    </div>
+    <div class="card ice">
+      <div class="sec-head">
+        <div class="sec-title">Instagram Reach</div>
+        <span class="sec-sub">Score stories</span>
+      </div>
+      <div class="insta-row">
+        <div class="insta-ring">
+          <div class="insta-inner">
+            <div class="ir-val">62</div>
+            <div class="ir-lbl">Posted</div>
+          </div>
+        </div>
+        <div class="insta-info">
+          <div class="ii-title">Score Stories Live</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <div class="testi-section fade-up">
+    <div class="testi-outer">
+      <div class="testi-header">
+        <div class="sec-title">What They're Saying</div>
+        <div class="testi-count-badge">💬 8 Testimonials</div>
+      </div>
+      <div class="testi-rows">
+        <div class="testi-lane">
+          <div class="testi-track left" id="trackRow1"></div>
+        </div>
+        <div class="testi-lane">
+          <div class="testi-track right" id="trackRow2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /main -->
+
+<script>
+/* ═══ DATA ═══ */
+const scorers=[
+  {name:"Dr. Anupam Chaudhary",score:227,tag:"Highest Scorer",url:"https://www.youtube.com/watch?v=E-ftJAxfadU",rank:1},
+  {name:"Dr. Gauri Prabhu",score:223,tag:"Interview Live",url:"https://www.youtube.com/live/SibjnBhob0U",rank:2},
+  {name:"Dr. Prince Malkotia",score:213,tag:"Interview Live",url:"https://youtube.com/live/MLrnHgjTBPo",rank:3},
+  {name:"Dr. Utkarshini Tiwari",score:211,tag:"Interview Live",url:"https://youtube.com/live/D5pMkQRXRR4",rank:4},
+  {name:"Dr. Atish Ranjan",score:200,tag:"Interview Live",url:"https://www.youtube.com/live/4zl1VwUy_GY",rank:5},
+  {name:"Dr. Vishal Kushwaha",score:195,tag:"Interview Live",url:"https://youtube.com/live/QPhj8XRavZM",rank:6},
+];
+
+const rankersData = [
+  {
+    name: "Dr. Anupam Chaudhary",
+    specialty: "DBMCI One",
+    score: 227,
+    rank: 1,
+    photo: "Anupam.jpeg"
+  },
+  {
+    name: "Dr. Gauri Prabhu",
+    specialty: "DBMCI One",
+    score: 223,
+    rank: 2,
+    photo: "Gauri Prabhu.png"
+  },
+  {
+    name: "Dr. Prince Malkotia",
+    specialty: "DBMCI One",
+    score: 213,
+    rank: 3,
+    photo: "Prince Malkotia.jpg"
+  },
+  {
+    name: "Dr. Utkarshini Tiwari",
+    specialty: "DBMCI One",
+    score: 211,
+    rank: 4,
+    photo: "Utkarshini Tiwari.png"
+  },
+  {
+    name: "Dr. Nirmal Ratnakar Mohod",
+    specialty: "DBMCI One",
+    score: 211,
+    rank: 5,
+    photo: "Nirmal Ratnakar Mohod.jpeg"
+  },
+  {
+    name: "Dr. Pradhyuman Singh",
+    specialty: "DBMCI One",
+    score: 206,
+    rank: 6,
+    photo: "Pradhyuman Singh.jpg"
+  },
+  {
+    name: "Dr. Atish Ranjan",
+    specialty: "DBMCI One",
+    score: 200,
+    rank: 7,
+    photo: "ATISH RANJAN.jpeg"
+  },
+  {
+    name: "Dr. Venkatesh",
+    specialty: "DBMCI One",
+    score: 197,
+    rank: 8,
+    photo: "Venkatesh.png"
+  },
+  
+  {
+    name: "Dr. Vrujan",
+    specialty: "DBMCI One",
+    score: 197,
+    rank: 9,
+    photo: "Vrujan.jpg"
+  },
+  {
+    name: "Dr. Vishal Kushwaha",
+    specialty: "DBMCI One",
+    score: 195,
+    rank: 10,
+    photo: "Vishal.jpeg"
+  }
+];
+
+const ranges=[
+  {label:"150–175",count:36,cls:"bf-1"},
+  {label:"175–200",count:21,cls:"bf-2"},
+  {label:"200–225",count:7, cls:"bf-3"},
+  {label:"225+",   count:1, cls:"bf-4"},
+];
+const plans=[
+  {label:"Live 360°",count:37,color:"var(--sky-top)"},
+  {label:"Face to Face (Delhi)",count:32,color:"var(--green)"},
+  {label:"Pre-Recorded",count:1,color:"#e8a830"},
+];
+const totalPlans=70;
+
+/* ═══ RENDER RANKERS CARDS ═══ */
+function renderRankers() {
+  const track = document.getElementById('rankersTrack');
+  const skins = ['rc-cream', 'rc-ice', 'rc-yellow', 'rc-sky', 'rc-green'];
+  
+  // Duplicate for seamless loop
+  [...rankersData, ...rankersData].forEach((ranker, index) => {
+    const skin = skins[index % skins.length];
+    const rankClass = ranker.rank === 1 ? 'rank-1' : 
+                     ranker.rank === 2 ? 'rank-2' : 
+                     ranker.rank === 3 ? 'rank-3' : 'rank-other';
+    const medal = ranker.rank === 1 ? '🥇' : 
+                  ranker.rank === 2 ? '🥈' : 
+                  ranker.rank === 3 ? '🥉' : ranker.rank;
+    
+    const card = document.createElement('div');
+    card.className = `ranker-card ${skin}`;
+    
+    card.innerHTML = `
+      <div class="ranker-rank-badge ${rankClass}">${medal}</div>
+      <div class="ranker-photo-wrap">
+        <img src="${ranker.photo}" alt="${ranker.name}" class="ranker-photo">
+      </div>
+      <div class="ranker-info">
+        <div class="ranker-name">${ranker.name}</div>
+        <div class="ranker-specialty">${ranker.specialty}</div>
+        <div class="ranker-score">
+          <span class="score-label">Score</span>
+          <span class="score-value">${ranker.score}</span>
+        </div>
+      </div>
+    `;
+    
+    track.appendChild(card);
+  });
+}
+
+/* ═══ INTERVIEW DOTS ═══ */
+const ivEl=document.getElementById('ivDots');
+for(let i=0;i<6;i++){
+  const d=document.createElement('div');
+  d.className='iv-dot';d.style.animationDelay=(i*.1)+'s';d.textContent='✓';
+  ivEl.appendChild(d);
+}
+
+/* ═══ BARS ═══ */
+const bg=document.getElementById('barGroup');
+const maxCount=36;
+ranges.forEach(r=>{
+  const pct=Math.max((r.count/maxCount)*100,12);
+  bg.innerHTML+=`<div class="bar-item">
+    <div class="bar-label">${r.label}</div>
+    <div class="bar-track"><div class="bar-fill ${r.cls}" style="--tw:${pct}%">${r.count}</div></div>
+    <div class="bar-num"></div>
+  </div>`;
+});
+
+/* ═══ LEGEND ═══ */
+const legEl=document.getElementById('legend');
+plans.forEach(p=>{
+  legEl.innerHTML+=`<div class="legend-item">
+    <span class="leg-dot" style="background:${p.color}"></span>
+    <span>${p.label}</span>
+    <span class="leg-count">${p.count}</span>
+  </div>`;
+});
+
+/* ═══ SCORERS ═══ */
+const grid=document.getElementById('scorersGrid');
+scorers.forEach(s=>{
+  const rc=s.rank===1?'r-gold':s.rank===2?'r-silver':s.rank===3?'r-bronze':'r-plain';
+  const pillC=s.rank===1?'sc-pill gold':'sc-pill';
+  const medal=s.rank===1?'🥇':s.rank===2?'🥈':s.rank===3?'🥉':s.rank;
+  grid.innerHTML+=`<div class="scorer-row">
+    <div class="rank-circle ${rc}">${medal}</div>
+    <div><div class="sc-name">${s.name}</div><div class="sc-tag">${s.tag}</div></div>
+    <div class="${pillC}">${s.score}</div>
+    <a href="${s.url}" target="_blank" class="yt-btn">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+      Watch
+    </a>
+  </div>`;
+});
+
+/* ═══ DONUT ANIMATION ═══ */
+function animDonut(){
+  const C=2*Math.PI*46; // 289.03
+  let offset=0;
+  plans.forEach((p,i)=>{
+    const slice=(p.count/totalPlans)*C;
+    const el=document.getElementById('d'+(i+1));
+    el.style.strokeDashoffset=C-slice;
+    el.style.transformOrigin='60px 60px';
+    el.style.transform=`rotate(${(offset/C)*360}deg)`;
+    offset+=slice;
+  });
+}
+
+/* ═══ COUNTER ═══ */
+function counter(el,target,dur=1100){
+  const s=performance.now();
+  (function u(now){
+    const p=Math.min((now-s)/dur,1);
+    const e=1-Math.pow(1-p,3);
+    el.textContent=Math.round(e*target);
+    if(p<1)requestAnimationFrame(u);
+  })(s);
+}
+
+/* ═══ RATIO BAR ═══ */
+function animRatio(){
+  setTimeout(()=>{
+    document.getElementById('rb-a').style.width='47.4%';
+    document.getElementById('rb-p').style.width='52.6%';
+  },450);
+}
+
+/* ═══ OBSERVER ═══ */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('vis');
+      e.target.querySelectorAll('.bar-fill').forEach((b,i)=>{
+        setTimeout(()=>b.classList.add('animate'),i*130+200);
+      });
+    }
+  });
+},{threshold:.12});
+document.querySelectorAll('.fade-up').forEach(el=>obs.observe(el));
+
+/* ═══ TESTIMONIALS ═══ */
+const testimonials=[
+  {text:"Thank you so much doctor for helping and supporting us at every crucial point.",emoji:"🙏"},
+  {text:"Thanku dbmci. Thankyou to all the teachers and staff of dbmci for helping me in this journey.",emoji:"🙌"},
+  {text:"Happiest feeling everrrr 🤩",emoji:"😊"},
+  {text:"Thanks dbmci ❤️❤️ Dr Rajat Jain sir true inspiration ❤️💯 I solely used DBMCI for my prep. Please share a poster with my name and marks with DBMCI name. Thank you",emoji:"❤️"},
+  {text:"Dr. Sushil Sir = G.O.A.T. 🙏",emoji:"🔥"},
+  {text:"Dil se thnku whole team of DBMCI",emoji:"💛"},
+  {text:"Dr Aditya Gupta sir my motivation guru Neet UG to fmge",emoji:"⭐"},
+  {text:"Thankyou so much to all the teachers and dbmci team",emoji:"🙏"},
+];
+const skins=['tc-cream','tc-ice','tc-yellow','tc-sky','tc-green'];
+// split into two rows: odd-index → row1, even-index → row2
+const row1=[],row2=[];
+testimonials.forEach((t,i)=> i%2===0 ? row1.push(t) : row2.push(t));
+
+function renderTrack(arr,containerId){
+  const el=document.getElementById(containerId);
+  // duplicate for seamless loop
+  [...arr,...arr].forEach((t,i)=>{
+    const skin=skins[i%skins.length];
+    el.innerHTML+=`<div class="t-card ${skin}">
+      <div class="t-quote">"</div>
+      <div class="t-body">${t.text}</div>
+      <div class="t-footer">
+        <div class="t-avatar">S</div>
+        <div class="t-source"><strong>DBMCI One Scorer</strong> · FMGE</div>
+        <span class="t-heart">${t.emoji}</span>
+      </div>
+    </div>`;
+  });
+}
+renderTrack(row1,'trackRow1');
+renderTrack(row2,'trackRow2');
+
+/* ═══ INIT ═══ */
+window.addEventListener('load',()=>{
+  renderRankers();
+  document.querySelectorAll('.fade-up').forEach(el=>el.classList.add('vis'));
+  document.querySelectorAll('.hk-val[data-counter]').forEach(el=>counter(el,parseInt(el.dataset.counter)));
+  setTimeout(animDonut,500);
+  setTimeout(()=>{
+    document.querySelectorAll('.bar-fill').forEach((b,i)=>setTimeout(()=>b.classList.add('animate'),i*140+250));
+  },250);
+  animRatio();
+  
+  // Force video autoplay
+  const video = document.querySelector('.local-video');
+  if(video){
+    video.muted = true;
+    video.play().catch(err => {
+      console.log('Autoplay blocked:', err);
+      // Add click-to-play if autoplay fails
+      video.addEventListener('click', () => {
+        video.play();
+      }, { once: true });
+    });
+  }
+});
+</script>
+</body>
+</html>
